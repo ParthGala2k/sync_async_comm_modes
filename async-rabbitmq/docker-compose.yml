@@ -1,0 +1,47 @@
+services:
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports:
+      - "5672:5672"     # AMQP protocol — services connect here
+      - "15672:15672"   # Management UI — open http://localhost:15672 (guest/guest)
+                        # This is where you'll watch queue depths during the backlog test
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  order_service:
+    build:
+      context: ..
+      dockerfile: async-rabbitmq/order_service/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      RABBITMQ_URL: "amqp://guest:guest@rabbitmq:5672/"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  inventory_service:
+    build:
+      context: ..
+      dockerfile: async-rabbitmq/inventory_service/Dockerfile
+    ports:
+      - "8081:8081"   # debug /stock endpoint for tests
+    environment:
+      RABBITMQ_URL: "amqp://guest:guest@rabbitmq:5672/"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  notification_service:
+    build:
+      context: ..
+      dockerfile: async-rabbitmq/notification_service/Dockerfile
+    environment:
+      RABBITMQ_URL: "amqp://guest:guest@rabbitmq:5672/"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
