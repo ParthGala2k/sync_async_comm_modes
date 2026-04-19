@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package food.v1;
+
+option go_package = "lab/common/gen/food/v1;foodv1";
+
+// InventoryService is an INTERNAL service — only OrderService calls it.
+// Students never talk to it directly.
+//
+// In Part A: OrderService calls this synchronously over gRPC.
+//            If this service is slow, OrderService blocks. That is the key lesson.
+// In Parts B & C: this contract is replaced by async events (no gRPC call at all).
+service InventoryService {
+  rpc ReserveItem(ReserveItemRequest) returns (ReserveItemResponse);
+}
+
+message ReserveItemRequest {
+  string order_id = 1; // passed through so inventory logs can correlate to the order
+  string item_id  = 2;
+  int32  quantity = 3;
+}
+
+message ReserveItemResponse {
+  bool   success = 1; // true = stock reserved, false = out of stock or error
+  string message = 2; // e.g. "reserved 2x burger-classic" or "insufficient stock"
+}

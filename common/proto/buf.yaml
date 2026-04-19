@@ -1,0 +1,12 @@
+# buf.yaml — marks this directory as the root of a buf module.
+# buf is a modern protobuf compiler/linter (replaces raw protoc).
+# Docs: https://buf.build/docs/configuration/v1/buf-yaml
+version: v1
+
+breaking:
+  use:
+    - FILE       # fail if a change would break existing clients (e.g. deleted field)
+
+lint:
+  use:
+    - DEFAULT    # enforce protobuf style: naming, field numbers, package conventions

@@ -1,0 +1,25 @@
+# buf.gen.yaml — tells buf WHAT to generate and WHERE to put it.
+# Run from the common/ directory: buf generate proto
+#
+# Two plugins are used:
+#   1. go       → generates .pb.go files (message structs, Marshal/Unmarshal)
+#   2. go-grpc  → generates _grpc.pb.go files (service interfaces + client stubs)
+version: v1
+
+plugins:
+  - plugin: go
+    out: gen
+    opt: paths=source_relative
+    # paths=source_relative means the output mirrors the proto directory tree.
+    # proto/food/v1/order.proto → gen/food/v1/order.pb.go
+
+  - plugin: go-grpc
+    out: gen
+    opt:
+      - paths=source_relative
+      - require_unimplemented_servers=false
+      # require_unimplemented_servers=false:
+      #   Without this, the generated server interface has a hidden
+      #   "mustEmbedUnimplementedXxxServer" method that forces you to embed
+      #   a base struct. Setting false makes it easier to implement the interface
+      #   directly — better for learning.

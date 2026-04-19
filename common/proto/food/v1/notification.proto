@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package food.v1;
+
+option go_package = "lab/common/gen/food/v1;foodv1";
+
+// NotificationService is an INTERNAL service — only OrderService calls it.
+//
+// In Part A: OrderService calls this synchronously after inventory succeeds.
+//            Even though notifications don't affect the order outcome,
+//            the student still waits for the SMS/push to be "sent". That is wasteful —
+//            and exactly the motivation for going async in Part B.
+// In Parts B & C: NotificationService becomes a pure consumer — it reacts to events,
+//                 OrderService never calls it directly.
+service NotificationService {
+  rpc SendNotification(SendNotificationRequest) returns (SendNotificationResponse);
+}
+
+message SendNotificationRequest {
+  string order_id   = 1;
+  string student_id = 2;
+  string message    = 3; // e.g. "Your burger is being prepared! ETA 15 min."
+}
+
+message SendNotificationResponse {
+  bool sent = 1; // true = notification dispatched (does not mean delivered)
+}

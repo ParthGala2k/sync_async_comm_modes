@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package food.v1;
+
+// go_package controls where protoc writes generated Go files.
+// Format: "<import path>;<package alias>"
+// Services import "lab/common/gen/food/v1" to use this code.
+option go_package = "lab/common/gen/food/v1;foodv1";
+
+// OrderService is the public entry point a student (or test script) calls.
+// In Part A this lives behind a gRPC server.
+// Parts B and C do NOT use this service directly — they use async events instead.
+service OrderService {
+  rpc PlaceOrder(PlaceOrderRequest) returns (PlaceOrderResponse);
+}
+
+message PlaceOrderRequest {
+  string student_id = 1; // e.g. "student-007"
+  string item_id    = 2; // e.g. "burger-classic"
+  int32  quantity   = 3;
+}
+
+message PlaceOrderResponse {
+  string order_id = 1; // e.g. "ORD-a3f2b1c0"
+  string status   = 2; // "confirmed" | "failed"
+  string message  = 3; // human-readable reason on failure
+}
