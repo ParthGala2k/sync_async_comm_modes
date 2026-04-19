@@ -1,0 +1,13 @@
+# Local tool binaries (installed via go install into ./bin)
+bin/
+
+# Runtime output files
+*.jsonl
+
+# Go test cache and build artifacts
+*.test
+*.out
+
+# OS
+.DS_Store
+Thumbs.db
