@@ -1,0 +1,28 @@
+services:
+
+  inventory_service:
+    build:
+      context: ..                                          # repo root — Dockerfile needs common/
+      dockerfile: sync-grpc/inventory_service/Dockerfile
+    environment:
+      SLOW_MODE: "true"   # Scenario 2: change to "true", then: docker compose up -d --no-deps inventory_service
+      FAIL_MODE: "false"   # Scenario 3: change to "true", same restart command
+
+  notification_service:
+    build:
+      context: ..
+      dockerfile: sync-grpc/notification_service/Dockerfile
+
+  order_service:
+    build:
+      context: ..
+      dockerfile: sync-grpc/order_service/Dockerfile
+    ports:
+      - "50051:50051"      # exposed to host so the test script can reach it
+    environment:
+      INVENTORY_ADDR:      "inventory_service:50052"
+      NOTIFICATION_ADDR:   "notification_service:50053"
+      INVENTORY_TIMEOUT_SEC: "1"  # Scenario 4: set to "1" with SLOW_MODE=true to trigger DeadlineExceeded
+    depends_on:
+      - inventory_service
+      - notification_service
